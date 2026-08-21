@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+cache/
+data/
+logs/
+dashboard - backup/
+.claude/

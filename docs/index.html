@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Index.hr readers actually comment on</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page:           #f9f9f7;
+    --surface-1:      #fcfcfb;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --grid:           #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --series-1:       #2a78d6; /* blue */
+    --series-2:       #eb6834; /* orange */
+    --series-1-wash:  rgba(42,120,214,0.10);
+    --chip-bg:        #f0efec;
+    --chip-selected:  #2a78d6;
+    --chip-selected-text: #ffffff;
+    --seq-1: #cde2fb; --seq-2: #9ec5f4; --seq-3: #6da7ec; --seq-4: #3987e5;
+    --seq-5: #256abf; --seq-6: #184f95; --seq-7: #0d366b;
+    --low-n: #eceae4;
+    --hero-bg-1: #0d1b2e; --hero-bg-2: #14243b;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page:           #0d0d0d;
+    --surface-1:      #1a1a19;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted:     #898781;
+    --grid:           #2c2c2a;
+    --baseline:       #383835;
+    --border:         rgba(255,255,255,0.10);
+    --series-1:       #3987e5;
+    --series-2:       #d95926;
+    --series-1-wash:  rgba(57,135,229,0.14);
+    --chip-bg:        #26261f;
+    --chip-selected:  #3987e5;
+    --chip-selected-text: #0b0b0b;
+    --seq-1: #104281; --seq-2: #184f95; --seq-3: #1c5cab; --seq-4: #256abf;
+    --seq-5: #3987e5; --seq-6: #6da7ec; --seq-7: #9ec5f4;
+    --low-n: #26261f;
+    --hero-bg-1: #060c15; --hero-bg-2: #0d1b2e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body {
+    margin: 0; padding: 0; background: var(--page); color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+  .theme-toggle {
+    position: fixed; top: 16px; right: 16px; z-index: 40;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 12px; font-size: 13px; color: var(--text-secondary); cursor: pointer;
+  }
+  .theme-toggle:hover { color: var(--text-primary); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    min-height: 92vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 60px 20px; color: #fff;
+    background: radial-gradient(ellipse at 50% -10%, var(--hero-bg-2), var(--hero-bg-1) 65%);
+  }
+  .hero .kicker { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #8fb4e8; margin-bottom: 22px; }
+  .hero h1 { font-size: clamp(28px, 4.6vw, 52px); line-height: 1.15; max-width: 900px; margin: 0 0 34px; font-weight: 650; letter-spacing: -0.01em; }
+  .hero h1 em { font-style: normal; color: #6da7ec; }
+  .hero-stat { font-size: clamp(64px, 13vw, 148px); font-weight: 700; line-height: 1; letter-spacing: -0.02em;
+    background: linear-gradient(180deg, #ffffff, #a9c8f2); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-stat-caption { font-size: 16px; color: #c7d5ea; max-width: 480px; margin: 16px auto 0; line-height: 1.5; }
+  .hero-scrollcue { margin-top: 56px; font-size: 12.5px; color: #7f97b8; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: bob 2.2s ease-in-out infinite; }
+  .hero-scrollcue svg { opacity: 0.8; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
+
+  /* ---------- intro / goal ---------- */
+  .intro { padding: 64px 0 8px; }
+  .intro p { color: var(--text-secondary); line-height: 1.6; max-width: 720px; margin: 0 0 14px; font-size: 15px; }
+  .goal-box {
+    border-left: 3px solid var(--series-1); background: var(--series-1-wash);
+    border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 20px 0 8px; max-width: 720px;
+  }
+  .goal-box .goal-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--series-1); font-weight: 700; margin-bottom: 5px; }
+  .goal-box p { margin: 0; font-size: 14.5px; color: var(--text-primary); line-height: 1.55; }
+
+  details.methodology { margin: 14px 0 30px; }
+  details.methodology summary { cursor: pointer; font-size: 13.5px; color: var(--text-secondary); user-select: none; }
+  details.methodology summary:hover { color: var(--text-primary); }
+  details.methodology .body { font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; padding: 10px 0 0 0; max-width: 720px; }
+  details.methodology ul { margin: 6px 0; padding-left: 18px; }
+
+  /* ---------- filter bar ---------- */
+  .filterbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 22px; position: sticky; top: 12px; z-index: 30;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+  }
+  .filterbar .fb-label { font-size: 12px; color: var(--text-muted); margin-right: 2px; }
+  .chip {
+    font-size: 12.5px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--chip-bg); color: var(--text-secondary); cursor: pointer; white-space: nowrap;
+  }
+  .chip:hover { color: var(--text-primary); }
+  .chip.selected { background: var(--chip-selected); color: var(--chip-selected-text); border-color: var(--chip-selected); }
+  .fb-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 4px; }
+  #resetBtn { margin-left: auto; }
+  #resetBtn.hidden { display: none; }
+
+  /* ---------- KPI row ---------- */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .kpi-tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi-tile .label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .kpi-tile .value { font-size: 24px; font-weight: 600; }
+
+  /* ---------- narrative beats ---------- */
+  .beat { padding: 64px 0; border-top: 1px solid var(--grid); }
+  .beat:first-of-type { border-top: none; }
+  .beat-head { max-width: 720px; margin: 0 0 28px; }
+  .beat-kicker { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--series-1); font-weight: 700; margin-bottom: 8px; }
+  .beat-head h2 { font-size: clamp(22px, 3vw, 30px); margin: 0 0 12px; letter-spacing: -0.01em; }
+  .beat-head p { font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin: 0; }
+  .pull-number { font-weight: 700; color: var(--series-1); }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+  /* ---------- chart cards ---------- */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px 16px; margin-bottom: 16px;
+  }
+  .card h3 { font-size: 14.5px; margin: 0 0 2px; }
+  .card .sub { font-size: 12.5px; color: var(--text-muted); margin: 0 0 12px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+  .legend .lg-item { display: flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+  svg text { fill: var(--text-secondary); font-family: inherit; }
+  svg .axis-label { fill: var(--text-muted); }
+  .bar-row-hit { cursor: pointer; }
+  .bar-row-hit:hover rect.bar { filter: brightness(1.08); }
+  .cat-label { font-size: 12px; fill: var(--text-primary); }
+  .cat-label.dim { fill: var(--text-muted); }
+  .val-label { font-size: 11px; fill: var(--text-secondary); }
+
+  #tooltip {
+    position: fixed; pointer-events: none; z-index: 50; display: none;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,0.16);
+    max-width: 260px;
+  }
+  #tooltip .tt-title { font-weight: 600; margin-bottom: 3px; }
+  #tooltip .tt-row { display: flex; justify-content: space-between; gap: 14px; color: var(--text-secondary); }
+  #tooltip .tt-row b { color: var(--text-primary); font-weight: 600; }
+
+  .heatcell { cursor: pointer; stroke: var(--surface-1); stroke-width: 2; }
+  .heatcell:hover { stroke: var(--text-primary); }
+  .heatcell.lown { fill: var(--low-n) !important; }
+  .heat-note { font-size: 11.5px; color: var(--text-muted); margin-top: 8px; }
+
+  .bubble { cursor: pointer; fill: var(--series-1); fill-opacity: 0.72; stroke: var(--surface-1); stroke-width: 2; }
+  .bubble:hover { fill-opacity: 0.95; }
+  .bubble.selected { stroke: var(--text-primary); stroke-width: 2; }
+
+  .insight {
+    font-size: 13px; color: var(--text-secondary); line-height: 1.55;
+    border-top: 1px solid var(--grid); margin-top: 12px; padding-top: 10px;
+  }
+  .insight b { color: var(--text-primary); }
+
+  table.findings { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.findings th { text-align: left; font-size: 11.5px; color: var(--text-muted); font-weight: 500; padding: 6px 10px; border-bottom: 1px solid var(--grid); }
+  table.findings td { padding: 8px 10px; border-bottom: 1px solid var(--grid); color: var(--text-secondary); }
+  table.findings td.metric { color: var(--text-primary); font-weight: 500; }
+  .minibar-wrap { display: flex; align-items: center; gap: 6px; }
+  .minibar-track { width: 90px; height: 6px; background: var(--grid); border-radius: 3px; overflow: hidden; }
+  .minibar-fill { height: 100%; background: var(--series-1); border-radius: 3px; }
+  .minibar-fill.b { background: var(--series-2); }
+
+  .table-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .table-toolbar input[type=search] {
+    flex: 1; max-width: 320px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--page); color: var(--text-primary); font-size: 13px;
+  }
+  .table-toolbar .count { font-size: 12.5px; color: var(--text-muted); margin-left: auto; }
+  .table-scroll { overflow-x: auto; }
+  table.drill { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+  table.drill th {
+    text-align: left; font-size: 11.5px; color: var(--text-muted); font-weight: 500;
+    padding: 8px 10px; border-bottom: 1px solid var(--grid); cursor: pointer; white-space: nowrap;
+  }
+  table.drill th:hover { color: var(--text-primary); }
+  table.drill th.sorted::after { content: " \25BE"; }
+  table.drill td { padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  table.drill td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.drill a { color: var(--series-1); text-decoration: none; }
+  table.drill a:hover { text-decoration: underline; }
+  .badge { font-size: 10.5px; padding: 2px 6px; border-radius: 5px; background: var(--chip-bg); color: var(--text-secondary); white-space: nowrap; }
+  .rub-tag { font-size: 11.5px; color: var(--text-muted); }
+
+  footer.page-foot { margin-top: 10px; padding: 24px 0 60px; font-size: 12px; color: var(--text-muted); line-height: 1.6; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle" type="button">Dark mode</button>
+
+<section class="hero">
+  <div class="kicker">Content &amp; engagement analysis · Index.hr</div>
+  <h1>What Index.hr readers <em>actually</em> comment on — and who wrote it.</h1>
+  <div class="hero-stat">~4×</div>
+  <p class="hero-stat-caption">That's how many more comments an article gets when it's signed by a named
+    person instead of the newsroom or a wire agency. One finding from a sample of 600 public Index.hr articles.</p>
+  <div class="hero-scrollcue">
+    <span>scroll for the story</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<div class="wrap">
+
+  <div class="intro">
+    <p>
+      A small analysis of publishing patterns and reader engagement on Index.hr, built entirely on
+      publicly available data. Sample: <strong>600 articles</strong>, stratified by section, collected
+      across four months (Nov 2025, Feb, May and Jul 2026), filtered to articles at least 14 days old at
+      scrape time so comment counts had time to settle.
+    </p>
+    <p>
+      <strong>Comment count</strong> is the only public proxy for engagement available — it doesn't
+      measure reach, shares, or time on page, and it systematically favors polarizing topics over useful
+      ones. Every chart below is interactive and cross-filters the rest of the page, including the
+      article-level table at the bottom.
+    </p>
+    <div class="goal-box">
+      <div class="goal-label">Goal of this analysis</div>
+      <p>
+        Check whether there's a measurable pattern in <em>which</em> content — and <em>from whom</em> —
+        draws disproportionate reader attention relative to how much of it gets published, and how much
+        of that is explained by publishing mechanics (headline, format, time of day) versus topic,
+        section, and whether a piece is signed by a person, the newsroom, or a wire service.
+      </p>
+    </div>
+    <details class="methodology">
+      <summary>Methodology and known limitations (click to expand)</summary>
+      <div class="body">
+        <ul>
+          <li>Article URLs come from Index.hr's own sitemap, which caps at 1,000 entries per month and doesn't support filtering by day — so the sample is built from several separate months rather than one continuous window.</li>
+          <li>"Live" articles (rolling live-blogs) don't have a normal text body, so they're excluded from the aggregate charts (they still show up in the table at the bottom).</li>
+          <li>"Index calendar" retrospectives ("on this day...") are evergreen content that gets periodically re-surfaced, so they're excluded from the aggregate charts to avoid artificially inflating publishing volume.</li>
+          <li>The "author" field is an organizational byline (e.g. "Index News") in roughly 95% of cases, not a person — it's been categorized into newsroom / wire / person / promo.</li>
+          <li>Comment counts include replies (the same number Index.hr itself displays on the article page).</li>
+          <li>Publish hour/day is derived from the ISO timestamp exactly as published in the source; cells with fewer than 4 articles are explicitly flagged as too sparse to trust.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <div class="filterbar" id="filterbar">
+    <span class="fb-label">Section:</span>
+    <div id="chipsRubrika"></div>
+    <div class="fb-sep"></div>
+    <span class="fb-label">Source:</span>
+    <div id="chipsIzvor"></div>
+    <button class="chip" id="resetBtn" type="button">Reset filters ✕</button>
+  </div>
+
+  <div class="kpi-row" id="kpiRow"></div>
+
+  <section class="beat reveal">
+    <div class="beat-head">
+      <div class="beat-kicker">01 · Sections</div>
+      <h2>News carries <span class="pull-number">39%</span> of articles, but <span class="pull-number">74%</span> of comments</h2>
+      <p>Space and editorial attention on the site aren't distributed in proportion to where readers
+        actually react. Two views of the same question: share of total volume versus share of total
+        engagement, and how many comments the average article in each section actually pulls in.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Share of articles vs. share of comments</h3>
+        <p class="sub">Click a section to filter the whole page. Live/calendar articles excluded.</p>
+        <div class="legend">
+          <div class="lg-item"><span class="swatch" style="background:var(--series-1)"></span>% of all articles</div>
+          <div class="lg-item"><span class="swatch" style="background:var(--series-2)"></span>% of all comments</div>
+        </div>
+        <svg id="chartRubrika" width="100%" height="360"></svg>
+        <p class="insight">
+          <b>Finding (full sample):</b> news carries 39% of all articles but <b>74% of all comments</b> —
+          twice its share of engagement relative to its share of volume. Sport is the mirror image: 23%
+          of articles, only 14% of comments.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Average comments per section</h3>
+        <p class="sub">Same data, different angle: how much the average article in each section is "worth".</p>
+        <div class="legend">
+          <div class="lg-item"><span class="swatch" style="background:var(--series-1)"></span>mean comments</div>
+          <div class="lg-item"><span class="swatch" style="background:var(--series-2)"></span>median comments</div>
+        </div>
+        <svg id="chartRubrikaAvg" width="100%" height="360"></svg>
+        <p class="insight">
+          <b>Finding:</b> news doesn't just carry the largest share of comments overall — the average
+          news article also draws the highest raw comment count of any section, not just the highest
+          total from sheer volume.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="beat reveal">
+    <div class="beat-head">
+      <div class="beat-kicker">02 · Inside News</div>
+      <h2>Domestic politics outperforms international politics by <span class="pull-number">5-10×</span></h2>
+      <p>News is the biggest section on the site — so what's actually inside it? Using Index.hr's own
+        article tags, two cuts: does politics as a topic over-index on comments the way News over-indexes
+        site-wide, and which specific topics actually drive that.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Domestic/EU politics vs. everything else</h3>
+        <p class="sub">Political tags/keywords vs. the rest of News. Not filterable — a focused look at News only.</p>
+        <div class="legend">
+          <div class="lg-item"><span class="swatch" style="background:var(--series-1)"></span>mean comments</div>
+          <div class="lg-item"><span class="swatch" style="background:var(--series-2)"></span>median comments</div>
+        </div>
+        <svg id="chartPolitical" width="100%" height="100"></svg>
+        <p class="insight">
+          <b>Finding:</b> political articles are 20% of News but pull in 29% of News comments — the same
+          over-indexing pattern that News shows at the whole-site level, repeating one level down.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Top News topics by article count</h3>
+        <p class="sub">Most-tagged topics in News (min. 4 articles), with their mean/median comments.</p>
+        <div class="legend">
+          <div class="lg-item"><span class="swatch" style="background:var(--series-1)"></span>mean comments</div>
+          <div class="lg-item"><span class="swatch" style="background:var(--series-2)"></span>median comments</div>
+        </div>
+        <svg id="chartNewsTags" width="100%" height="360"></svg>
+        <p class="insight">
+          <b>Finding:</b> named domestic politicians and parties (Plenković, Tomašević, HDZ, SDP) draw
+          5-10× more comments than international politics tags of similar or greater frequency (Trump,
+          Iran, Israel) — even war coverage (Russia/Ukraine) sits well below domestic political figures.
+          Tag-level n is small (5-25 articles), so read this as directional, not statistically definitive.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="beat reveal">
+    <div class="beat-head">
+      <div class="beat-kicker">03 · Who signs it</div>
+      <h2>A named byline: <span class="pull-number">~4×</span> more comments</h2>
+      <p>Most articles on Index.hr are signed with a newsroom label ("Index News", "Index Sport") or a
+        wire agency (Hina, Anadolu) — only a small minority carry an actual person's name. That minority
+        behaves completely differently.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Content source: newsroom, wire, or person</h3>
+        <p class="sub">Click to filter the whole page.</p>
+        <div class="legend">
+          <div class="lg-item"><span class="swatch" style="background:var(--series-1)"></span>mean comments</div>
+          <div class="lg-item"><span class="swatch" style="background:var(--series-2)"></span>median comments</div>
+        </div>
+        <svg id="chartIzvor" width="100%" height="220"></svg>
+        <p class="insight">
+          <b>Finding (full sample):</b> articles with a named author ("person") get <b>~3-4× more
+          comments</b> on average than newsroom-signed pieces and wire-service articles — the gap holds
+          on the median too, meaning this isn't one viral article skewing the average, it's a genuinely
+          different engagement pattern. Sponsored/promo content (n=3) gets zero comments.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Authors/desks: volume vs. engagement</h3>
+        <p class="sub">Each bubble = one author/desk (min. 3 articles). X = article count, Y = mean
+          comments, size = stdev (inconsistency). Click to filter by author.</p>
+        <svg id="chartScatter" width="100%" height="320"></svg>
+        <div class="heat-note" id="scatterNote"></div>
+        <p class="insight">
+          <b>Finding:</b> no author or desk is "consistent" — bigger bubbles (higher inconsistency) tend
+          to belong to the ones with higher averages. Even the best-performing bylines mostly owe their
+          average to a handful of exceptionally popular articles, not steady performance article to
+          article.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="beat reveal">
+    <div class="beat-head">
+      <div class="beat-kicker">04 · Testing the obvious guess</div>
+      <h2>Headline "tricks"? We tested them. They don't work.</h2>
+      <p>Before concluding that question marks, numbers, or video in a headline drive engagement, we
+        tested it directly across 600 articles — instead of quietly baking that assumption into a
+        recommendation.</p>
+    </div>
+    <div class="card">
+      <table class="findings" id="findingsTable"></table>
+      <p class="insight">
+        <b>Conclusion:</b> headline mechanics explain almost nothing — every correlation we checked
+        (title length, body length, image count, length of the ALL-CAPS opener) sits near zero, and
+        headlines with a "?" or a number actually have a <em>lower</em> median comment count. Section and
+        content source are far stronger predictors of engagement than headline phrasing.
+      </p>
+    </div>
+  </section>
+
+  <section class="beat reveal">
+    <div class="beat-head">
+      <div class="beat-kicker">05 · When to publish</div>
+      <h2>No obviously "dead" slot — but the sample is too thin for a recipe</h2>
+      <p>To be honest about it: 600 articles split across 42 day/time-of-day combinations leaves too
+        little data per cell for a confident recommendation. We show it anyway, clearly marking where the
+        sample is too sparse to build anything on.</p>
+    </div>
+    <div class="card">
+      <h3>Day × time of day</h3>
+      <p class="sub">Median comments per cell. Gray = fewer than 4 articles, not enough to judge. Click a cell to filter.</p>
+      <svg id="chartHeatmap" width="100%" height="320"></svg>
+      <div class="heat-note">Scale: lighter = fewer comments, darker = more.</div>
+      <p class="insight">
+        <b>Finding:</b> no single slot obviously stands out as "dead" — but there also isn't enough data
+        for a confident recommendation of a best time to publish. This question deserves a much larger
+        sample before it drives any decisions.
+      </p>
+    </div>
+  </section>
+
+  <section class="beat reveal" id="explore">
+    <div class="beat-head">
+      <div class="beat-kicker">06 · Explore it yourself</div>
+      <h2>Individual articles</h2>
+      <p>The filters above and every click on the charts above also filter this table — search titles or
+        sort by comment count to see exactly which articles drove each finding.</p>
+    </div>
+    <div class="card">
+      <div class="table-toolbar">
+        <input type="search" id="searchBox" placeholder="Search titles…">
+        <span class="count" id="tableCount"></span>
+      </div>
+      <div class="table-scroll">
+        <table class="drill" id="drillTable">
+          <thead>
+            <tr>
+              <th data-key="naslov">Title</th>
+              <th data-key="rubrika">Section</th>
+              <th data-key="autor">Author</th>
+              <th data-key="datum_vrijeme_objave">Date</th>
+              <th data-key="broj_komentara" class="sorted">Comments</th>
+              <th data-key="broj_rijeci_teksta">Words</th>
+            </tr>
+          </thead>
+          <tbody id="drillBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page-foot">
+    Data source: publicly available Index.hr pages, collected via a stratified sample of 600 articles.
+    Comment counts fetched through Index.hr's public API, no authentication required. This dashboard is a
+    static HTML/JS page with zero external dependencies — it runs locally and from any static host.
+  </footer>
+
+</div>
+<div id="tooltip"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
